@@ -2,7 +2,7 @@
 
 A .NET Core console app to fake wearing a headset for easily testing overlays and dashboards. It doesn't actually create a headset - it just fakes it by moving your playspace around.
 
-<video src="demo.mp4"></video>
+https://github.com/user-attachments/assets/9a0df459-6409-4e3a-8bd7-52b26f9660ab
 
 I needed this to test out some OpenVR overlays without wearing a headset.
 
