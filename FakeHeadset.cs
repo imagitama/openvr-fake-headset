@@ -13,6 +13,8 @@ class FakeHeadset
     private bool _disposed;
     private bool _isRunning = true; // prevent OpenVR errors as we shutdown
 
+    private readonly System.Collections.Concurrent.ConcurrentQueue<Action> _pendingActions = new();
+
     string GetStringForHmdError(EVRInitError err)
     {
         return err switch
@@ -50,9 +52,14 @@ class FakeHeadset
     {
         while (true)
         {
+            while (_pendingActions.TryDequeue(out var action))
+                action();
             Update();
+            Thread.Sleep(16);
         }
     }
+
+    public void Enqueue(Action action) => _pendingActions.Enqueue(action);
 
     public void Update()
     {
@@ -113,6 +120,7 @@ class FakeHeadset
         if (chaperone is null) return;
         chaperone.SetWorkingStandingZeroPoseToRawTrackingPose(ref pose);
         chaperone.CommitWorkingCopy(EChaperoneConfigFile.Live);
+        chaperone.CommitWorkingCopy(EChaperoneConfigFile.Temp);
     }
 
     private void CommitPose() => SubmitPose(BuildPose());

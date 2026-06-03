@@ -1,3 +1,5 @@
+# **Broken as of June 3 2026 :(**
+
 # OpenVR Fake Headset
 
 A .NET Core console app to fake wearing a headset for easily testing overlays and dashboards. It doesn't actually create a headset - it just fakes it by moving your playspace around.
