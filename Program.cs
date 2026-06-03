@@ -44,7 +44,7 @@ try
         // Console.WriteLine(e.KeyCode);
 
         if (keyActions.TryGetValue(e.KeyCode.ToString(), out var action))
-            action();
+            headset.Enqueue(action);
     };
 
     var vrThread = new Thread(() => headset.Start())
