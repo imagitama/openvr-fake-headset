@@ -1,71 +1,110 @@
-﻿using Terminal.Gui.App;
-using Terminal.Gui.ViewBase;
-using Terminal.Gui.Views;
+using System.Text;
 
 Console.WriteLine("Starting up...");
 
-var headset = new FakeHeadset();
+var hmd = new Hmd();
+var leftController = new Controller();
+var rightController = new Controller();
 
 try
 {
-    using IApplication app = Application.Create();
-    app.Init();
-
-    using Window window = new() { Title = "OpenVR Fake Headset (esc to quit)" };
-    Label label = new()
-    {
-        Text = "Use WASD to walk around, R/F to move up and down, arrow keys to look around",
-        X = Pos.Center(),
-        Y = Pos.Center()
-    };
-    window.Add(label);
-
+    var initialState = StateHelper.Read();
     var settings = SettingsHelper.GetSettings();
 
-    if (!headset.Init()) throw new Exception("Failed to init fake headset");
+    hmd.Init(initialState.Hmd);
+    leftController.Init(ControllerHand.Left, initialState.LeftController);
+    rightController.Init(ControllerHand.Right, initialState.RightController);
 
-    var keyActions = new Dictionary<string, Action>
+    bool running = true;
+    StringBuilder commandBuffer = new();
+
+    while (running)
     {
-        { settings.MoveLeft,     headset.MoveLeft     },
-        { settings.MoveRight,    headset.MoveRight    },
-        { settings.MoveForward,  headset.MoveForward  },
-        { settings.MoveBackward, headset.MoveBackward },
-        { settings.MoveUp,       headset.MoveUp       },
-        { settings.MoveDown,     headset.MoveDown     },
-        { settings.LookLeft,     headset.LookLeft     },
-        { settings.LookRight,    headset.LookRight    },
-        { settings.LookUp,       headset.LookUp       },
-        { settings.LookDown,     headset.LookDown     },
-        { settings.Reset,        headset.Reset        }
-    };
+        try
+        {
+            ConsoleKeyInfo keyInfo = Console.ReadKey(true);
 
-    window.KeyDown += (sender, e) =>
-    {
-        // Console.WriteLine(e.KeyCode);
+            if (keyInfo.Key == ConsoleKey.Escape)
+            {
+                running = false;
+                break;
+            }
 
-        if (keyActions.TryGetValue(e.KeyCode.ToString(), out var action))
-            headset.Enqueue(action);
-    };
+            bool isAltHead = keyInfo.Modifiers.HasFlag(ConsoleModifiers.Alt);
+            bool isShiftHeld = keyInfo.Modifiers.HasFlag(ConsoleModifiers.Shift);
+            bool isCtrlHeld = keyInfo.Modifiers.HasFlag(ConsoleModifiers.Control);
 
-    var vrThread = new Thread(() => headset.Start())
-    {
-        IsBackground = true,
-        Name = "Fake Headset Loop"
-    };
-    vrThread.Start();
+            Device? device = isShiftHeld ? leftController
+                : isCtrlHeld ? rightController
+                : isAltHead ? hmd : null;
 
-    app.Run(window);
+            // Output.Send($"KeyDown key={keyInfo.Key} shift={isShiftHeld} ctrl={isCtrlHeld} alt={isAltHead}");
 
-    headset.Stop();
-    headset.Dispose();
+            if (device != null)
+            {
+                var keyActions = new Dictionary<ConsoleKey, Action>
+                {
+                    { Enum.Parse<ConsoleKey>(settings.MoveLeft),     device.MoveLeft     },
+                    { Enum.Parse<ConsoleKey>(settings.MoveRight),    device.MoveRight    },
+                    { Enum.Parse<ConsoleKey>(settings.MoveForward),  device.MoveForward  },
+                    { Enum.Parse<ConsoleKey>(settings.MoveBackward), device.MoveBackward },
+                    { Enum.Parse<ConsoleKey>(settings.MoveUp),       device.MoveUp       },
+                    { Enum.Parse<ConsoleKey>(settings.MoveDown),     device.MoveDown     },
+                    { Enum.Parse<ConsoleKey>(settings.LookLeft),     device.RotateLeft   },
+                    { Enum.Parse<ConsoleKey>(settings.LookRight),    device.RotateRight  },
+                    { Enum.Parse<ConsoleKey>(settings.LookUp),       device.RotateUp     },
+                    { Enum.Parse<ConsoleKey>(settings.LookDown),     device.RotateDown   },
+                    { Enum.Parse<ConsoleKey>(settings.Reset),        device.Reset        }
+                };
+
+                if (keyActions.TryGetValue(keyInfo.Key, out var action))
+                {
+                    action();
+                    StateHelper.WriteDevices(hmd, leftController, rightController);
+                }
+            }
+            else if (keyInfo.Key == ConsoleKey.Enter)
+            {
+                Console.WriteLine();
+
+                string input = commandBuffer.ToString().Trim();
+                if (!string.IsNullOrWhiteSpace(input))
+                {
+                    string[] commandArgs = input.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+                    CommandHelper.HandleCommand(commandArgs, hmd, leftController, rightController);
+                }
+
+                commandBuffer.Clear();
+                Console.Write("> ");
+            }
+            else if (keyInfo.KeyChar != '\0')
+            {
+                commandBuffer.Append(keyInfo.KeyChar);
+                Console.Write(keyInfo.KeyChar);
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Failed to process input: {ex.Message}");
+            Console.WriteLine($"{ex.StackTrace}");
+        }
+    }
+
+    hmd.Shutdown();
+    leftController.Shutdown();
+    rightController.Shutdown();
     StateHelper.Dispose();
+    Output.Dispose();
 
     Console.WriteLine("Done");
 }
 catch (Exception ex)
 {
     Console.WriteLine($"Error: {ex.Message}");
-    headset.Dispose();
+    hmd.Shutdown();
+    leftController.Shutdown();
+    rightController.Shutdown();
     StateHelper.Dispose();
+    Output.Dispose();
     Environment.Exit(0);
 }

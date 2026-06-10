@@ -29,6 +29,16 @@ static class StateHelper
         return LastState;
     }
 
+    public static void WriteDevices(Hmd hmd, Controller leftController, Controller rightController)
+    {
+        Write(new State()
+        {
+            Hmd = hmd.ToState(),
+            LeftController = leftController.ToState(),
+            RightController = rightController.ToState()
+        });
+    }
+
     public static void Write(State newState)
     {
         var json = JsonSerializer.Serialize(newState, _options);
@@ -47,11 +57,19 @@ static class StateHelper
     }
 }
 
-class State
+public class State
+{
+    public DeviceState? Hmd { get; set; }
+    public DeviceState? LeftController { get; set; }
+    public DeviceState? RightController { get; set; }
+}
+
+public class DeviceState
 {
     public float X { get; set; } = 0; // meters
     public float Y { get; set; } = 0; // meters
     public float Z { get; set; } = 0; // meters
     public float Yaw { get; set; } = 0; // radians
     public float Pitch { get; set; } = 0; // radians
+    public float Roll { get; set; } = 0; // radians
 }

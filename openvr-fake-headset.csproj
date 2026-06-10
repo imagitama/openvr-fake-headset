@@ -26,4 +26,7 @@
     </Compile>
   </ItemGroup>
 
+  <PropertyGroup>
+  <DefaultItemExcludes>$(DefaultItemExcludes);shim/**</DefaultItemExcludes>
+</PropertyGroup>
 </Project>

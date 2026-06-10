@@ -1,0 +1,6 @@
+register.ps1
+unregister.ps1
+show.ps1
+/x64
+/bin
+Debug/
