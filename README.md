@@ -27,10 +27,10 @@ There are 2 moving parts to make this work:
 
 You must install the driver with SteamVR:
 
-1. Clone this repo somewhere
+1. Extract ZIP somewhere
 2. Add the driver to SteamVR. Powershell:
    ```powershell
-    & "C:\Apps\Steam\steamapps\common\SteamVR\bin\win64\vrpathreg.exe" adddriver "C:\Code\openvr-fake-headset\shim"
+    & "C:\Apps\Steam\steamapps\common\SteamVR\bin\win64\vrpathreg.exe" adddriver "C:\Downloads\openvr-fake-headset\shim"
    ```
 3. Launch SteamVR
 
@@ -38,7 +38,7 @@ If you want to switch back to your normal VR setup you probably want to uninstal
 
 1. Remove the driver from SteamVR. Powershell:
    ```powershell
-    & "C:\Apps\Steam\steamapps\common\SteamVR\bin\win64\vrpathreg.exe" removedriver "C:\Code\openvr-fake-headset\shim"
+    & "C:\Apps\Steam\steamapps\common\SteamVR\bin\win64\vrpathreg.exe" removedriver "C:\Downloads\openvr-fake-headset\shim"
    ```
 2. Launch SteamVR
 

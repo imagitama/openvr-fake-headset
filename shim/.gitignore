@@ -4,3 +4,4 @@ show.ps1
 /x64
 /bin
 Debug/
+dist/

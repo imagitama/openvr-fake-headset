@@ -3,4 +3,4 @@
 #   removedriver
 #   show
 
-& "C:\Program Files\Steam\steamapps\common\SteamVR\bin\win64\vrpathreg.exe" adddriver "C:\Code\openvr-fake-headset\shim"
+& "C:\Program Files\Steam\steamapps\common\SteamVR\bin\win64\vrpathreg.exe" adddriver "C:\Code\openvr-fake-headset\shim\dist\driver"
